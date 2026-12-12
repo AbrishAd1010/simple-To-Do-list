@@ -1,30 +1,60 @@
-let task="";
-let isStored=false;
-let editedtask="";
-$("#add").click(function(){
-task=$("#input").val();
-if(task!==""&& !isStored){
-    let newElement=$("<div ></div>").addClass("added-tasks").addClass("another-class");
-    let editBtn=$("<button >Edit</button>").addClass("edit");
-    let text=$("<span></span>").text(task).addClass("task-text");
-    let deleteBtn=$("<button>Delete</button>").addClass("delete")
-    let checkBox= $("<input>",{type: "checkbox" }).addClass("checkBox");
-    newElement.append(text,checkBox,editBtn,deleteBtn);
-    $("#tasks").append(newElement);
-}
-if(task!==""&& isStored){
- editedtask.text(task);
-}
-task="";
-$("#input").val("");
+
+let task = "";
+let isStored = false;
+let editedTask = null;
+
+const input = document.getElementById("input");
+const addButton = document.getElementById("add");
+const taskContainer = document.getElementById("tasks");
+
+addButton.addEventListener("click", function () {
+    task = input.value.trim();
+
+    if (task === "") return;
+
+    if (isStored) {
+        editedTask.textContent = task;
+        isStored = false;
+        editedTask = null;
+    } else {
+        const newElement = document.createElement("div");
+        newElement.classList.add("added-tasks", "another-class");
+
+        const text = document.createElement("span");
+        text.classList.add("task-text");
+        text.textContent = task;
+
+        const checkBox = document.createElement("input");
+        checkBox.type = "checkbox";
+        checkBox.classList.add("checkBox");
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.classList.add("edit");
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.classList.add("delete");
+
+        newElement.append(text, checkBox, editBtn, deleteBtn);
+        taskContainer.appendChild(newElement);
+    }
+
+    input.value = "";
 });
-$(".task-container").on("click",".delete",function(){
-    $(this).parent().remove();
-    isStored=false;
+
+taskContainer.addEventListener("click", function (event) {
+
+    if (event.target.classList.contains("delete")) {
+        event.target.parentElement.remove();
+        isStored = false;
+        editedTask = null;
+    }
+
+    if (event.target.classList.contains("edit")) {
+        editedTask = event.target.parentElement.querySelector(".task-text");
+
+        input.value = editedTask.textContent;
+        isStored = true;
+    }
 });
-$(".task-container").on("click",".edit",function(){
-     editedtask=$(this).siblings(".task-text");
-     task=editedtask.text();
-    $("#input").val(task);
-    isStored=true;
-})
